@@ -15,37 +15,76 @@
             <div class="brand">
                 <h1 class="site-title">PRAY<br>FOR<br>POETRY</h1>
                 <nav class="nav-tabs">
-                    <a href="#" class="tab active">Archive</a>
-                    <a href="#" class="tab">About</a>
-                    <!-- Only revealed when running locally via add_poem.py -->
-                    <button id="open-editor-btn" class="admin-btn" style="display: none;">+ New Poem</button>
+                    <a href="#published" class="tab active" data-view="published">Published</a>
+                    <a href="#drafts" class="tab" data-view="drafts">Drafts</a>
+                    <a href="#archive" class="tab" data-view="archive">Archive</a>
+                    <a href="#about" class="tab" data-view="about">About</a>
+
+                    <!-- Local-only buttons (hidden on public GitHub Pages) -->
+                    <div id="admin-controls" class="admin-controls" style="display: none;">
+                        <button id="open-editor-btn" class="admin-btn">+ New Poem</button>
+                        <button id="open-about-btn" class="admin-btn">Edit About</button>
+                    </div>
                 </nav>
             </div>
 
             <div class="sidebar-footer">
-                <p class="bio">Selected poems, private notebook entries, and drafts. — Brought to you truly </p>
+                <p class="bio">Selected poems, private notebook entries, and drafts. — Brought to you truly</p>
                 <p class="copyright">&copy; 2026 Pray for Poetry. All rights reserved.</p>
             </div>
         </aside>
 
         <!-- RIGHT READING AREA -->
         <main class="reading-feed">
-            <section id="poems-feed">
-                <!-- POEMS GO HERE -->
-                <article class="poem">
-                    <h2 class="poem-title">REnew</h2>
-                    <span class="poem-date">December 17, 2026</span>
-                    <p class="poem-body">Recycling through my thoughts
+
+            <!-- 1. PUBLISHED VIEW (Dashed Line Separators) -->
+            <section id="view-published" class="view-section active">
+                <div class="section-label">SELECTED &amp; PUBLISHED</div>
+                <div id="published-feed">
+                    <!-- PUBLISHED POEMS GO HERE -->
+                    <article class="poem published-poem" data-year="2026" data-month="October">
+                        <h2 class="poem-title">The Last Poem</h2>
+                        <span class="poem-date">October 20, 2026 · 8:15 PM</span>
+                        <p class="poem-body">my pen is my epipen, so stab me and inject the ink already</p>
+                    </article>
+                    <!-- END PUBLISHED POEMS -->
+                </div>
+            </section>
+
+            <!-- 2. DRAFTS VIEW (Torn Paper Separators) -->
+            <section id="view-drafts" class="view-section" style="display: none;">
+                <div class="section-label">UNEDITED NOTEBOOK &amp; DRAFTS</div>
+                <div id="drafts-feed">
+                    <!-- DRAFT POEMS GO HERE -->
+                    <article class="poem draft-poem" data-year="2026" data-month="December">
+                        <h2 class="poem-title">REnew</h2>
+                        <span class="poem-date">December 17, 2026 · 11:26 PM</span>
+                        <p class="poem-body">Recycling through my thoughts
 Reusing thoughts against me that
 Reduce myself to nothing</p>
-                </article>
-                <article class="poem">
-                    <h2 class="poem-title">The Last Poem</h2>
-                    <span class="poem-date">October 20, 2026</span>
-                    <p class="poem-body">my pen is my epipen, so stab me and inject the ink already</p>
-                </article>
-                <!-- END POEMS -->
+                        <div class="torn-paper-divider" aria-hidden="true"></div>
+                    </article>
+                    <!-- END DRAFT POEMS -->
+                </div>
             </section>
+
+            <!-- 3. ARCHIVE VIEW (Grouped by Year with Jan -> Dec Orange Gradient Month Tabs) -->
+            <section id="view-archive" class="view-section" style="display: none;">
+                <div class="section-label">CHRONOLOGICAL ARCHIVE</div>
+                <div id="archive-container"></div>
+            </section>
+
+            <!-- 4. ABOUT VIEW -->
+            <section id="view-about" class="view-section" style="display: none;">
+                <div class="section-label">ABOUT THE NOTEBOOK</div>
+                <div id="about-content" class="about-body">
+                    <!-- ABOUT CONTENT GOES HERE -->
+                    <p>This is my webpage I created to keep track of my poems since I keep losing all of them when I write them down on pen and paper.</p>
+                    <p>I also wanted a creative space where I can express myself freely—both the finished pieces and the unedited drafts still taking shape.</p>
+                    <!-- END ABOUT CONTENT -->
+                </div>
+            </section>
+
         </main>
     </div>
 
@@ -54,20 +93,27 @@ Reduce myself to nothing</p>
         <div class="modal-card">
             <div class="modal-header">
                 <h3>New Notebook Entry</h3>
-                <button id="close-editor-btn" class="close-btn" aria-label="Close">&times;</button>
+                <button type="button" class="close-btn" data-close="poem-modal" aria-label="Close">&times;</button>
             </div>
             <form id="poem-form">
+                <label>
+                    Section
+                    <select id="poem-section-input">
+                        <option value="published">Published (Chosen &amp; Finished)</option>
+                        <option value="drafts" selected>Drafts (Unedited / Work in Progress)</option>
+                    </select>
+                </label>
                 <label>
                     Title
                     <input type="text" id="poem-title-input" placeholder="Untitled" required>
                 </label>
                 <label>
-                    Date
+                    Date &amp; Timestamp
                     <input type="text" id="poem-date-input" required>
                 </label>
                 <label>
                     Poem
-                    <textarea id="poem-body-input" rows="10" placeholder="Write your lines here..." required></textarea>
+                    <textarea id="poem-body-input" rows="9" placeholder="Write your lines here..." required></textarea>
                 </label>
                 <label class="checkbox-row">
                     <input type="checkbox" id="git-push-input" checked>
@@ -76,49 +122,258 @@ Reduce myself to nothing</p>
                 <div class="modal-actions">
                     <button type="submit" class="submit-btn">Save Poem</button>
                 </div>
-                <p id="editor-status" class="status-msg"></p>
+                <p id="poem-status" class="status-msg"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- LOCAL-ONLY ABOUT EDITOR MODAL -->
+    <div id="about-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Update About Section</h3>
+                <button type="button" class="close-btn" data-close="about-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="about-form">
+                <label>
+                    About Text (blank lines create new paragraphs)
+                    <textarea id="about-body-input" rows="10" required></textarea>
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="about-push-input" checked>
+                    <span>Also commit &amp; push to GitHub</span>
+                </label>
+                <div class="modal-actions">
+                    <button type="submit" class="submit-btn">Save About</button>
+                </div>
+                <p id="about-status" class="status-msg"></p>
             </form>
         </div>
     </div>
 
     <script>
-        // Only unlock the editor if running on your local Python server
+        const MONTHS_ORDER = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+
+        // 1. Tab Switching
+        const tabs = document.querySelectorAll('.nav-tabs .tab');
+        const views = document.querySelectorAll('.view-section');
+
+        function switchView(viewName) {
+            tabs.forEach(t => t.classList.toggle('active', t.dataset.view === viewName));
+            views.forEach(v => {
+                v.style.display = (v.id === `view-${viewName}`) ? 'block' : 'none';
+            });
+            if (viewName === 'archive') buildArchive();
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = tab.dataset.view;
+                history.replaceState(null, '', `#${target}`);
+                switchView(target);
+            });
+        });
+
+        // 2. Build Year + Orange Gradient Month Archive dynamically from all poems
+        function buildArchive() {
+            const container = document.getElementById('archive-container');
+            const allPoems = Array.from(document.querySelectorAll('article.poem'));
+            const grouped = {};
+
+            allPoems.forEach((article, idx) => {
+                const title = article.querySelector('.poem-title')?.textContent.trim() || 'Untitled';
+                const dateText = article.querySelector('.poem-date')?.textContent.trim() || '';
+                const isDraft = article.classList.contains('draft-poem');
+                const section = isDraft ? 'drafts' : 'published';
+
+                // Extract year and month from attributes or date string
+                let year = article.dataset.year;
+                let month = article.dataset.month;
+                if (!year) {
+                    const yMatch = dateText.match(/\b(20\d{2})\b/);
+                    year = yMatch ? yMatch[1] : '2026';
+                }
+                if (!month) {
+                    month = MONTHS_ORDER.find(m => dateText.includes(m)) || 'January';
+                }
+
+                if (!article.id) article.id = `poem-entry-${idx}`;
+                if (!grouped[year]) grouped[year] = {};
+                if (!grouped[year][month]) grouped[year][month] = [];
+
+                grouped[year][month].push({
+                    id: article.id,
+                    title,
+                    dateText,
+                    section
+                });
+            });
+
+            const years = Object.keys(grouped).sort((a, b) => Number(b) - Number(a));
+            if (years.length === 0) {
+                container.innerHTML = '<p class="empty-note">No entries archived yet.</p>';
+                return;
+            }
+
+            container.innerHTML = years.map(year => {
+                const monthTabsHtml = MONTHS_ORDER.map((month, mIdx) => {
+                    const count = grouped[year][month] ? grouped[year][month].length : 0;
+                    return `
+                        <button type="button"
+                                class="month-tab month-grad-${mIdx + 1} ${count === 0 ? 'empty-month' : ''}"
+                                data-year="${year}"
+                                data-month="${month}">
+                            <span class="month-name">${month}</span>
+                            <span class="month-count">${count}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const entriesHtml = MONTHS_ORDER.map((month, mIdx) => {
+                    const items = grouped[year][month];
+                    if (!items || items.length === 0) return '';
+                    return `
+                        <div class="archive-month-group" data-year="${year}" data-month="${month}">
+                            <h4 class="archive-month-heading month-text-${mIdx + 1}">${month} ${year}</h4>
+                            <ul class="archive-list">
+                                ${items.map(item => `
+                                    <li class="archive-item">
+                                        <a href="#${item.id}" class="archive-link" data-target-section="${item.section}" data-target-id="${item.id}">
+                                            <span class="archive-item-title">${item.title}</span>
+                                            <span class="archive-badge ${item.section}">${item.section === 'drafts' ? 'Draft' : 'Published'}</span>
+                                        </a>
+                                        <span class="archive-item-date">${item.dateText}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="archive-year-block">
+                        <div class="archive-year-header">
+                            <h3 class="archive-year-title">${year}</h3>
+                            <button type="button" class="reset-month-btn" data-year="${year}">Show All Months</button>
+                        </div>
+                        <div class="archive-split">
+                            <div class="month-tabs-column">
+                                ${monthTabsHtml}
+                            </div>
+                            <div class="archive-entries-column" id="entries-${year}">
+                                ${entriesHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Month filter clicks
+            container.querySelectorAll('.month-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const { year, month } = btn.dataset;
+                    const yearBlock = btn.closest('.archive-year-block');
+                    yearBlock.querySelectorAll('.month-tab').forEach(b => b.classList.remove('selected-month'));
+                    btn.classList.add('selected-month');
+
+                    yearBlock.querySelectorAll('.archive-month-group').forEach(grp => {
+                        grp.style.display = (grp.dataset.month === month) ? 'block' : 'none';
+                    });
+                });
+            });
+
+            // Reset month filter
+            container.querySelectorAll('.reset-month-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const yearBlock = btn.closest('.archive-year-block');
+                    yearBlock.querySelectorAll('.month-tab').forEach(b => b.classList.remove('selected-month'));
+                    yearBlock.querySelectorAll('.archive-month-group').forEach(grp => {
+                        grp.style.display = 'block';
+                    });
+                });
+            });
+
+            // Click an archived poem to jump directly to it in Published or Drafts
+            container.querySelectorAll('.archive-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const { targetSection, targetId } = link.dataset;
+                    switchView(targetSection);
+                    const el = document.getElementById(targetId);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+        }
+
+        // Load initial hash if present
+        const initialHash = window.location.hash.replace('#', '');
+        if (['published', 'drafts', 'archive', 'about'].includes(initialHash)) {
+            switchView(initialHash);
+        }
+
+        // 3. Local-Only Admin Controls (127.0.0.1 / localhost only)
         const isLocal = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
         if (isLocal) {
-            const openBtn = document.getElementById('open-editor-btn');
-            const closeBtn = document.getElementById('close-editor-btn');
-            const modal = document.getElementById('poem-modal');
-            const form = document.getElementById('poem-form');
+            document.getElementById('admin-controls').style.display = 'flex';
+
+            const poemModal = document.getElementById('poem-modal');
+            const aboutModal = document.getElementById('about-modal');
             const dateInput = document.getElementById('poem-date-input');
-            const statusMsg = document.getElementById('editor-status');
 
-            openBtn.style.display = 'inline-block';
-
-            openBtn.addEventListener('click', () => {
-                // Default date format matching "October 20, 2026"
-                dateInput.value = new Date().toLocaleDateString('en-US', {
+            function formatNowTimestamp() {
+                const now = new Date();
+                const datePart = now.toLocaleDateString('en-US', {
                     month: 'long',
                     day: 'numeric',
                     year: 'numeric'
                 });
-                statusMsg.textContent = '';
-                modal.style.display = 'flex';
+                const timePart = now.toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit'
+                });
+                return `${datePart} · ${timePart}`;
+            }
+
+            document.getElementById('open-editor-btn').addEventListener('click', () => {
+                dateInput.value = formatNowTimestamp();
+                document.getElementById('poem-status').textContent = '';
+                poemModal.style.display = 'flex';
                 document.getElementById('poem-title-input').focus();
             });
 
-            closeBtn.addEventListener('click', () => {
-                modal.style.display = 'none';
+            document.getElementById('open-about-btn').addEventListener('click', () => {
+                const paragraphs = Array.from(document.querySelectorAll('#about-content p'))
+                    .map(p => p.textContent.trim())
+                    .join('\n\n');
+                document.getElementById('about-body-input').value = paragraphs;
+                document.getElementById('about-status').textContent = '';
+                aboutModal.style.display = 'flex';
             });
 
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) modal.style.display = 'none';
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById(btn.dataset.close).style.display = 'none';
+                });
             });
 
-            form.addEventListener('submit', async (e) => {
+            [poemModal, aboutModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) modal.style.display = 'none';
+                });
+            });
+
+            // Save Poem handler
+            document.getElementById('poem-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                statusMsg.textContent = 'Saving...';
+                const statusEl = document.getElementById('poem-status');
+                statusEl.textContent = 'Saving...';
 
                 const payload = {
+                    section: document.getElementById('poem-section-input').value,
                     title: document.getElementById('poem-title-input').value.trim(),
                     date: dateInput.value.trim(),
                     body: document.getElementById('poem-body-input').value.replace(/\r\n/g, '\n').trim(),
@@ -134,10 +389,39 @@ Reduce myself to nothing</p>
                     const data = await res.json();
                     if (!res.ok) throw new Error(data.error || 'Failed to save');
 
-                    statusMsg.textContent = data.message;
-                    setTimeout(() => window.location.reload(), 800);
+                    statusEl.textContent = data.message;
+                    window.location.hash = payload.section;
+                    setTimeout(() => window.location.reload(), 700);
                 } catch (err) {
-                    statusMsg.textContent = 'Error: ' + err.message;
+                    statusEl.textContent = 'Error: ' + err.message;
+                }
+            });
+
+            // Save About handler
+            document.getElementById('about-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const statusEl = document.getElementById('about-status');
+                statusEl.textContent = 'Updating About...';
+
+                const payload = {
+                    aboutText: document.getElementById('about-body-input').value.replace(/\r\n/g, '\n').trim(),
+                    push: document.getElementById('about-push-input').checked
+                };
+
+                try {
+                    const res = await fetch('/api/update-about', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed to update');
+
+                    statusEl.textContent = data.message;
+                    window.location.hash = 'about';
+                    setTimeout(() => window.location.reload(), 700);
+                } catch (err) {
+                    statusEl.textContent = 'Error: ' + err.message;
                 }
             });
         }
