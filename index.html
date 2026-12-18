@@ -17,6 +17,8 @@
                 <nav class="nav-tabs">
                     <a href="#" class="tab active">Archive</a>
                     <a href="#" class="tab">About</a>
+                    <!-- Only revealed when running locally via add_poem.py -->
+                    <button id="open-editor-btn" class="admin-btn" style="display: none;">+ New Poem</button>
                 </nav>
             </div>
 
@@ -39,6 +41,100 @@
             </section>
         </main>
     </div>
+
+    <!-- LOCAL-ONLY POEM EDITOR MODAL -->
+    <div id="poem-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>New Notebook Entry</h3>
+                <button id="close-editor-btn" class="close-btn" aria-label="Close">&times;</button>
+            </div>
+            <form id="poem-form">
+                <label>
+                    Title
+                    <input type="text" id="poem-title-input" placeholder="Untitled" required>
+                </label>
+                <label>
+                    Date
+                    <input type="text" id="poem-date-input" required>
+                </label>
+                <label>
+                    Poem
+                    <textarea id="poem-body-input" rows="10" placeholder="Write your lines here..." required></textarea>
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="git-push-input" checked>
+                    <span>Also commit &amp; push to GitHub</span>
+                </label>
+                <div class="modal-actions">
+                    <button type="submit" class="submit-btn">Save Poem</button>
+                </div>
+                <p id="editor-status" class="status-msg"></p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Only unlock the editor if running on your local Python server
+        const isLocal = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+        if (isLocal) {
+            const openBtn = document.getElementById('open-editor-btn');
+            const closeBtn = document.getElementById('close-editor-btn');
+            const modal = document.getElementById('poem-modal');
+            const form = document.getElementById('poem-form');
+            const dateInput = document.getElementById('poem-date-input');
+            const statusMsg = document.getElementById('editor-status');
+
+            openBtn.style.display = 'inline-block';
+
+            openBtn.addEventListener('click', () => {
+                // Default date format matching "October 20, 2026"
+                dateInput.value = new Date().toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                statusMsg.textContent = '';
+                modal.style.display = 'flex';
+                document.getElementById('poem-title-input').focus();
+            });
+
+            closeBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.style.display = 'none';
+            });
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                statusMsg.textContent = 'Saving...';
+
+                const payload = {
+                    title: document.getElementById('poem-title-input').value.trim(),
+                    date: dateInput.value.trim(),
+                    body: document.getElementById('poem-body-input').value.replace(/\r\n/g, '\n').trim(),
+                    push: document.getElementById('git-push-input').checked
+                };
+
+                try {
+                    const res = await fetch('/api/add-poem', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed to save');
+
+                    statusMsg.textContent = data.message;
+                    setTimeout(() => window.location.reload(), 800);
+                } catch (err) {
+                    statusMsg.textContent = 'Error: ' + err.message;
+                }
+            });
+        }
+    </script>
 </body>
 
 </html>
