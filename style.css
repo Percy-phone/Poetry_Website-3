@@ -122,4 +122,131 @@ h2.poem-title {
   line-height: 2;
   color: var(--text-main);
 }
+/* Local-only editor button & modal */
+.admin-btn {
+  margin-top: 16px;
+  align-self: flex-start;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
 
+.admin-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 29, 27, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal-card {
+  background: var(--bg-color);
+  border: 1px solid var(--border-line);
+  width: 100%;
+  max-width: 540px;
+  padding: 28px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.modal-header h3 {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-main);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+#poem-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#poem-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+#poem-form input[type="text"],
+#poem-form textarea {
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--border-line);
+  padding: 10px 12px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--text-main);
+  outline: none;
+}
+
+#poem-form input[type="text"]:focus,
+#poem-form textarea:focus {
+  border-color: var(--accent);
+}
+
+#poem-form textarea {
+  line-height: 1.7;
+  resize: vertical;
+}
+
+#poem-form .checkbox-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.submit-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.submit-btn:hover {
+  opacity: 0.9;
+}
+
+.status-msg {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--accent);
+  min-height: 1.2em;
+}
