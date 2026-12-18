@@ -1,5 +1,5 @@
 :root {
-  --bg-color: #cbb4a3;       /* Warm clay paper tone from your preview */
+  --bg-color: #cbb4a3;       /* Warm clay paper tone */
   --text-main: #1f1d1b;      /* Charcoal ink */
   --text-muted: #574c43;     /* Muted earth tone */
   --accent: #a34e2c;         /* Burnt terracotta */
@@ -93,11 +93,20 @@ body {
 /* Right Content Area */
 .reading-feed {
   padding-top: 10px;
-  max-width: 580px;
+  max-width: 640px;
+}
+
+.section-label {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+  opacity: 0.85;
 }
 
 article.poem {
-  margin-bottom: 80px;
+  margin-bottom: 56px;
 }
 
 h2.poem-title {
@@ -122,15 +131,208 @@ h2.poem-title {
   line-height: 2;
   color: var(--text-main);
 }
-/* Local-only editor button & modal */
+
+/* PUBLISHED SECTION: Continuous Dashed Line Separator */
+article.published-poem {
+  padding-bottom: 48px;
+  margin-bottom: 48px;
+  border-bottom: 1.5px dashed rgba(31, 29, 27, 0.35);
+}
+
+article.published-poem:last-child {
+  border-bottom: none;
+}
+
+/* DRAFTS SECTION: Torn Paper Sheet & Jagged Edge Separator */
+article.draft-poem {
+  position: relative;
+  background: rgba(244, 236, 227, 0.45);
+  padding: 28px 28px 34px;
+  margin-bottom: 52px;
+  border-left: 1px solid rgba(31, 29, 27, 0.08);
+  border-right: 1px solid rgba(31, 29, 27, 0.08);
+  border-top: 1px solid rgba(31, 29, 27, 0.08);
+}
+
+.torn-paper-divider {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -12px;
+  height: 12px;
+  background-color: transparent;
+  background-image:
+    linear-gradient(135deg, rgba(244, 236, 227, 0.45) 50%, transparent 50%),
+    linear-gradient(225deg, rgba(244, 236, 227, 0.45) 50%, transparent 50%);
+  background-position: top left, top left;
+  background-size: 16px 12px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 2px 1px rgba(31, 29, 27, 0.14));
+}
+
+/* ABOUT SECTION */
+.about-body p {
+  font-size: 1.12rem;
+  line-height: 1.95;
+  color: var(--text-main);
+  margin-bottom: 22px;
+}
+
+/* ARCHIVE SECTION: Years + Jan-to-Dec Orange Gradient Month Tabs */
+.archive-year-block {
+  margin-bottom: 54px;
+}
+
+.archive-year-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--border-line);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.archive-year-title {
+  font-family: var(--font-sans);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+}
+
+.reset-month-btn {
+  background: none;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.archive-split {
+  display: grid;
+  grid-template-columns: 165px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.month-tabs-column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.month-tab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  border: none;
+  padding: 7px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.month-tab:hover,
+.month-tab.selected-month {
+  transform: translateX(4px);
+  box-shadow: -3px 0 0 var(--text-main);
+}
+
+.month-tab.empty-month {
+  opacity: 0.55;
+}
+
+/* 12-Step Orange Gradient: January (top, soft peach/apricot) -> December (bottom, deep burnt orange) */
+.month-grad-1  { background-color: #f6c49e; color: #2b1d14; } /* January */
+.month-grad-2  { background-color: #f2b487; color: #2b1d14; } /* February */
+.month-grad-3  { background-color: #eea371; color: #2b1d14; } /* March */
+.month-grad-4  { background-color: #e9915c; color: #1f140d; } /* April */
+.month-grad-5  { background-color: #e37f48; color: #1f140d; } /* May */
+.month-grad-6  { background-color: #dc6d37; color: #ffffff; } /* June */
+.month-grad-7  { background-color: #cf5d2b; color: #ffffff; } /* July */
+.month-grad-8  { background-color: #bf4f22; color: #ffffff; } /* August */
+.month-grad-9  { background-color: #ad431b; color: #ffffff; } /* September */
+.month-grad-10 { background-color: #993714; color: #ffffff; } /* October */
+.month-grad-11 { background-color: #842c0f; color: #ffffff; } /* November */
+.month-grad-12 { background-color: #6e220a; color: #ffffff; } /* December */
+
+.archive-month-group {
+  margin-bottom: 26px;
+}
+
+.archive-month-heading {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.archive-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.archive-item {
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(31, 29, 27, 0.16);
+}
+
+.archive-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text-main);
+  font-size: 1.05rem;
+  margin-bottom: 3px;
+}
+
+.archive-link:hover .archive-item-title {
+  color: var(--accent);
+}
+
+.archive-badge {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid var(--border-line);
+  color: var(--text-muted);
+}
+
+.archive-item-date {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Local-only editor buttons & modal */
+.admin-controls {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .admin-btn {
-  margin-top: 16px;
   align-self: flex-start;
   background: transparent;
   border: 1px solid var(--accent);
   color: var(--accent);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   letter-spacing: 0.06em;
   padding: 6px 12px;
   cursor: pointer;
@@ -185,13 +387,15 @@ h2.poem-title {
   cursor: pointer;
 }
 
-#poem-form {
+#poem-form,
+#about-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-#poem-form label {
+#poem-form label,
+#about-form label {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -202,7 +406,9 @@ h2.poem-title {
 }
 
 #poem-form input[type="text"],
-#poem-form textarea {
+#poem-form select,
+#poem-form textarea,
+#about-form textarea {
   background: rgba(255, 255, 255, 0.35);
   border: 1px solid var(--border-line);
   padding: 10px 12px;
@@ -213,17 +419,20 @@ h2.poem-title {
 }
 
 #poem-form input[type="text"]:focus,
-#poem-form textarea:focus {
+#poem-form select:focus,
+#poem-form textarea:focus,
+#about-form textarea:focus {
   border-color: var(--accent);
 }
 
-#poem-form textarea {
+#poem-form textarea,
+#about-form textarea {
   line-height: 1.7;
   resize: vertical;
 }
 
-#poem-form .checkbox-row {
-  flex-direction: row;
+.checkbox-row {
+  flex-direction: row !important;
   align-items: center;
   gap: 8px;
   cursor: pointer;
